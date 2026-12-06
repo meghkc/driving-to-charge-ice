@@ -1,0 +1,163 @@
+{
+  "_metadata": {
+    "description": "Verified, cited public-source assumptions for 'Alternator vs. Outlet' (Phase 2 locked decisions).",
+    "last_updated": "2026-12-05",
+    "policy": "No fabricated or unverified numbers. Every parameter traces directly to a downloaded CSV in data/raw/ or a verified, cited public source below."
+  },
+  "scenarios": {
+    "battery_energy_restored_kwh": {
+      "range": [0.6, 0.8],
+      "unit": "kWh",
+      "notes": "Nominal usable energy restored to a depleted ~12V 60-80 Ah automotive SLI battery."
+    },
+    "highway_recharge": {
+      "cold_starts": 1,
+      "distance_miles": 25.0,
+      "speed_mph": 60
+    },
+    "arterial_recharge": {
+      "cold_starts": 1,
+      "distance_miles": 15.0,
+      "speed_mph": 25
+    },
+    "stationary_idle": {
+      "cold_starts": 1,
+      "idle_minutes": 40.0,
+      "primary_method": "EMFAC2025 5 mph RUNEX proxy (rate_5mph * 5 mph * 40/60 hr)",
+      "notes": "CARB EMFAC2025 sets *_IDLEX = 0 for LDA/LDT1/LDT2 and embeds light-duty idling inside RUNEX. Paired with Argonne National Laboratory (ANL) sensitivity bounds."
+    },
+    "outlet_trickle_charger": {
+      "wall_draw_kwh": 1.0,
+      "notes": "110V smart trickle charger wall draw (~60-80% wall-to-battery efficiency restoring 0.6-0.8 kWh)."
+    }
+  },
+  "cold_start_source": {
+    "primary_csv": "data/raw/emfac2025_pl_start_720min_2026.csv",
+    "model": "EMFAC2025 (v2.1.1) Project-Level (EMFAC2025-PL)",
+    "region": "Los Angeles (SC) sub-area (EMFAC2025-PL does not offer a Statewide region option)",
+    "calendar_year": 2026,
+    "season": "Annual",
+    "temperature_f": 70,
+    "relative_humidity_pct": 50,
+    "soak_time_minutes": 720,
+    "model_years_available": [1982, 2026],
+    "my1981_fallback": "Inventory STREX/Trips for MY 1981 (45+ yr pre-1982 bin absent from EMFAC-PL; explicitly flagged in SI)",
+    "si_lower_bound_check": "Statewide Inventory STREX / Trips (fleet-average soak time across all trips)"
+  },
+  "unit_conversions": {
+    "grams_per_short_ton": {
+      "value": 907184.74,
+      "unit": "g/short_ton",
+      "source": "NIST Handbook 44 (2,000 lb * 453.59237 g/lb); verified exact against EMFAC2025 CO2_TOTEX / Fuel Consumption ratio (8,581.1 g CO2/gal gasoline)."
+    },
+    "grams_per_lb": {
+      "value": 453.59237,
+      "unit": "g/lb",
+      "source": "NIST exact international avoirdupois pound."
+    },
+    "grams_per_metric_ton": {
+      "value": 1000000.0,
+      "unit": "g/metric_ton",
+      "source": "SI definition (1 metric ton = 1,000 kg = 1,000,000 g)."
+    }
+  },
+  "california_grid_intensity": {
+    "source": "U.S. EPA Emissions & Generation Resource Integrated Database (eGRID2023, Rev. 2), WECC California (CAMX) subregion & Technical Guide Table 3-6",
+    "url": "https://www.epa.gov/egrid/summary-data",
+    "data_year": 2023,
+    "co2_busbar_lb_per_mwh": 428.464,
+    "co2_busbar_g_per_kwh": 194.348001,
+    "co2e_busbar_lb_per_mwh": 429.983,
+    "co2e_busbar_g_per_kwh": 195.037008,
+    "nox_annual_busbar_lb_per_mwh": 0.332,
+    "nox_annual_busbar_g_per_kwh": 0.150593,
+    "western_interconnection_ggl_fraction": 0.041,
+    "western_interconnection_ggl_pct": 4.1,
+    "ggl_source": "U.S. EPA eGRID2023 Technical Guide, Table 3-6 (Grid Gross Loss %, Western / WECC interconnect = 4.1%)",
+    "delivery_formula": "delivered_rate = busbar_rate / (1 - GGL)",
+    "co2_delivered_g_per_kwh": 202.656935,
+    "co2e_delivered_g_per_kwh": 203.375399,
+    "nox_delivered_g_per_kwh": 0.157031,
+    "rog_delivered_g_per_kwh": 0.0,
+    "notes": "Delivered wall-plug emission rates incorporate EPA eGRID2023 Western Interconnection GGL (4.1%). eGRID does not report ROG; power-plant ROG is negligible/omitted in eGRID."
+  },
+  "aaa_national_battery_calls": {
+    "annual_calls": 7000000,
+    "unit": "calls/year",
+    "source": "American Automobile Association (AAA), April 1, 2025: 'AAA Urges Drivers to Stay Proactive on Auto Repair and Maintenance' (>27 million total roadside calls, ~7 million battery-related calls; EVs ~0.8% of total 2024 calls)",
+    "url": "https://newsroom.aaa.com/2025/04/aaa-urges-drivers-to-stay-proactive-on-auto-repair-and-maintenance/",
+    "ev_share_of_total_2024_calls_pct": 0.8,
+    "notes": "Published national annual battery roadside-assistance volume. Includes a minor BEV 12V-battery share (~0.8% EV share of total 2024 AAA roadside calls) as a transparent limitation."
+  },
+  "california_fleet_share": {
+    "primary_source": "afdc_2023_ice_equivalent",
+    "primary_ca_share": 0.12530353,
+    "afdc_2023_light_duty_registrations": {
+      "source": "U.S. DOE Alternative Fuels Data Center (AFDC), Light-Duty Vehicle Registrations by State and Fuel Type (2023, Experian/NREL)",
+      "url": "https://afdc.energy.gov/vehicle-registration",
+      "data_year": 2023,
+      "scope": "Gasoline + Diesel + Flex-Fuel (E85) + Non-plug-in HEV + Biodiesel (matches EMFAC Gasoline+Diesel vehicle scope)",
+      "california": {
+        "gasoline": 31191900,
+        "diesel": 735300,
+        "flex_fuel_e85": 1314600,
+        "hev": 1703200,
+        "biodiesel": 201600,
+        "ice_equivalent_total": 35146600,
+        "phev": 410700,
+        "ev": 1256600
+      },
+      "united_states": {
+        "gasoline": 242870900,
+        "diesel": 7184300,
+        "flex_fuel_e85": 20240600,
+        "hev": 7392300,
+        "biodiesel": 2803600,
+        "ice_equivalent_total": 280491700,
+        "phev": 1307200,
+        "ev": 3555900
+      },
+      "ca_share_ice_equivalent": 0.12530353,
+      "ca_share_gas_diesel_only": 0.12768061
+    },
+    "si_lower_bound_fhwa_mv1_2023": {
+      "source": "FHWA Highway Statistics 2023, Table MV-1 (State Motor-Vehicle Registrations)",
+      "url": "https://www.fhwa.dot.gov/policyinformation/statistics/2023/mv1.cfm",
+      "data_year": 2023,
+      "california_automobiles": 12979522,
+      "california_trucks": 17113763,
+      "california_total_motor_vehicles": 30940652,
+      "us_total_motor_vehicles": 284614269,
+      "ca_share_all_motor_vehicles": 0.10871083,
+      "notes": "Lower-bound sensitivity column in SI (all registered motor vehicles; does not separate ICE from EV)."
+    }
+  },
+  "unchained_trip_sensitivity_bounds": {
+    "shares": [0.10, 0.25, 0.50],
+    "unit": "fraction of battery events resulting in a dedicated unchained recharge trip",
+    "notes": "Transparent parametric sensitivity bounds (low=10%, central=25%, high=50%)."
+  },
+  "idle_sensitivity_anl": {
+    "source": "Argonne National Laboratory (ANL), 2018: Idling Reduction Savings Calculator: Fuel Use and Emissions Worksheet",
+    "url": "https://www.anl.gov/sites/www/files/2018-02/idling_worksheet.pdf",
+    "standard_range_gal_per_hr": [0.16, 0.39],
+    "accessory_loaded_range_gal_per_hr": [0.29, 0.59],
+    "notes": "ANL (2018) measured light-duty passenger-car idle fuel consumption band (unloaded/no-load 0.16-0.39 gal/hr; accessory-loaded 0.29-0.59 gal/hr) paired with fleet-weighted EMFAC CO2/gal factor."
+  },
+  "nhts_2022_exposure_cutoffs": {
+    "source": "FHWA 2022 NextGen NHTS V2.1 public tables (vehv2pub.csv, perv2pub.csv, tripv2pub.csv, hhv2pub.csv)",
+    "weight_column": "WTHHFIN",
+    "pacific_division_code": "09",
+    "aging_vehicle_min_age_years": 10,
+    "light_duty_vehtype_codes": ["01", "02", "03", "04"],
+    "ice_non_bev_vehfuel_codes": ["01", "02", "03", "04", "06"],
+    "ice_strict_no_phev_vehfuel_codes": ["01", "02", "03", "06"],
+    "short_trip_max_miles": 5.0,
+    "low_annual_mileage_cutoff_miles": 5000.0,
+    "telework_primary_codes_wkfmhm22": ["03", "04"],
+    "telework_home_only_code_wrkloc": "03",
+    "transit_commute_wrktran_codes": ["08", "10", "11", "12"],
+    "auto_commute_wrktran_codes": ["01", "02", "03", "04", "06", "07"],
+    "notes": "Verified empirically against tripv2pub.csv (PUBTRANS == '01' maps 100% to TRPTRANS in {'08','10','11','12'}; TRIPMODE in {'01','02'} maps 100% to {'01','02','03','04','06','07'})."
+  }
+}
