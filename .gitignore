@@ -1,0 +1,34 @@
+# Python virtual environments & bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Large raw public datasets (reproducible via src/01_fetch_nhts.py and CARB EMFAC2025 exports)
+# Keep data/raw/assumptions.json tracked
+data/raw/*
+!data/raw/assumptions.json
+!data/raw/.gitkeep
+
+# Generated intermediate processed datasets
+data/processed/
+
+# Temporary build / office artifacts
+_build_tmp/
+~$*.docx
+~$*.xlsx
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
